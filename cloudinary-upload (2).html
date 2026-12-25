@@ -1,0 +1,97 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JoyView Video Upload</title>
+
+  <script src="https://upload-widget.cloudinary.com/global/all.js"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding: 25px;
+      background: #f5f7ff;
+    }
+
+    button {
+      background: #3155d9;
+      color: white;
+      border: 0;
+      padding: 15px 25px;
+      border-radius: 8px;
+      font-size: 17px;
+    }
+
+    #result {
+      margin-top: 20px;
+      overflow-wrap: anywhere;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h2>JoyView Video Upload</h2>
+  <p>আপনার ভিডিও নির্বাচন করুন</p>
+
+  <button onclick="openUpload()">
+    ভিডিও আপলোড করুন
+  </button>
+
+  <div id="result"></div>
+
+  <script>
+    const resultBox = document.getElementById("result");
+
+    const widget = cloudinary.createUploadWidget({
+      cloudName: "xphi5id6",
+      uploadPreset: "joyview_upload",
+      sources: ["local", "camera"],
+      multiple: false,
+      resourceType: "video"
+    }, (error, result) => {
+
+      if (error) {
+        resultBox.textContent =
+          "Upload Error: " + error.message;
+        return;
+      }
+
+      if (result && result.event === "success") {
+
+        const videoUrl = result.info.secure_url;
+
+        resultBox.textContent = "আপলোড সফল হয়েছে! ";
+
+        const link = document.createElement("a");
+        link.href = videoUrl;
+        link.textContent = "ভিডিও দেখুন";
+        link.target = "_blank";
+
+        resultBox.appendChild(link);
+
+        // Send video URL to Kodular
+        if (window.AppInventor &&
+    typeof window.AppInventor.setWebViewString === "function") {
+
+  window.AppInventor.setWebViewString(videoUrl);
+            
+
+          
+
+        } else {
+          resultBox.textContent +=
+            " Kodular connection পাওয়া যায়নি।";
+        }
+      }
+    });
+
+    function openUpload() {
+      widget.open();
+    }
+  </script>
+
+</body>
+</html>
